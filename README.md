@@ -2,6 +2,8 @@
 
 App web responsiva para crear un tablero de visión con fotos, frases, palabras y metas. Con el fondo de Machu Picchu, cada tarea cumplida abre las nubes hasta mostrar la imagen completa.
 
+El botón de exportar crea una imagen JPG del tablero (1600 × 2080) en el propio navegador; en el celular abre el menú para guardarla o compartirla.
+
 ## Estructura
 
 - `public/`: el sitio (HTML, CSS y JavaScript sin framework ni dependencias).
