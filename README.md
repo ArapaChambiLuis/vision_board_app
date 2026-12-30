@@ -5,7 +5,7 @@ App web responsiva para crear un tablero de visión con fotos, frases, palabras 
 ## Estructura
 
 - `public/`: el sitio (HTML, CSS y JavaScript sin framework ni dependencias).
-- `amplify.jsonc`: indica a AWS Amplify que publique `public/`.
+- `amplify.yml`: indica a AWS Amplify Hosting que publique `public/`.
 
 ## Probar en tu computadora
 
