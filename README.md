@@ -36,11 +36,11 @@ El correo sale desde la cuenta de la persona: en el celular con el menú de comp
 
 ## Activar los tableros en equipo
 
-Un despliegue desde GitHub no crea el backend. Hay que crearlo una vez, por ejemplo en AWS CloudShell, en la región de la app:
+Un despliegue desde GitHub no crea el backend. Hay que crearlo una vez, por ejemplo en AWS CloudShell, en la región de la app (Norte de Virginia, us-east-1):
 
 ```sh
-aws amplifygen3 env edit --app vision-board-app --env preview --deploy-on-fork-pull-request disable
-aws amplifygen3 app edit --app vision-board-app --backend add
+aws amplifygen3 env edit --app vision-board-app --env preview --deploy-on-fork-pull-request disable --region us-east-1
+aws amplifygen3 app edit --app vision-board-app --backend add --region us-east-1
 ```
 
 El siguiente despliegue crea las tablas. Sin backend, el sitio funciona solo con tableros individuales.
