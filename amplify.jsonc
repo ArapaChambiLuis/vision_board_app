@@ -1,10 +1,18 @@
 {
-  // Sitio estático: no hay dependencias que instalar ni nada que compilar.
+  // Sitio estático: scripts/build.mjs copia public/ a dist/ y agrega la conexión con el backend.
   "name": "vision-board",
   "deploy": {
-    "install": "echo 'Sin dependencias'",
-    "build": "test -f public/index.html",
-    "output_directory": "public"
+    "install": "npm ci",
+    "build": "npm run build",
+    "output_directory": "dist"
+  },
+  // Cuentas y base de datos de los tableros en equipo. Las tablas están en migrations/.
+  "backend": {
+    "auth": {
+      "appName": "Vision Board",
+      "emailAndPassword": { "enabled": true, "minPasswordLength": 8 },
+      "session": { "expiresIn": 7776000 }
+    }
   },
   "env": {
     "production": {},
