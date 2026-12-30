@@ -493,13 +493,13 @@ function correo(){const a=actual,r=a.r,m=tactil();let cv=null,file=null,url,n=0,
 function proximo(){const pend=st.items.filter(i=>i.k==='meta'&&!isDone(i)),y=/\b(20\d\d)\b/,t=y.test(st.title)?st.title.replace(y,a=>+a+1):st.title,p=pista(actual.r);
  show(`<div class="in">${top('Tu próximo tablero')}${p?`<p>${p}</p>`:''}<label class="f">Nombre<input id="n-t" maxlength="40" value="${esc(t)}" autocomplete="off"></label>
  ${pend.length?`<div><b>¿Qué metas quieres continuar?</b><p>Pasan solo con las tareas que faltan.</p>${pend.map(i=>{const[a,b]=tareas(i);return`<label class="pasa"><input type="checkbox" value="${esc(i.id)}" checked><span>${esc(i.text)}<small>${b-a===1?'Falta 1 tarea':`Faltan ${b-a} tareas`}</small></span></label>`}).join('')}</div>`:''}
- <p>El tablero actual queda guardado en «Tableros finalizados», dentro de Metas.</p><button class="go" id="n-ok">Finalizar y empezar</button></div>`);
+ <p>El tablero actual queda guardado en «Tableros finalizados», dentro de Metas.</p><button class="go" id="n-ok">Finalizar y empezar</button><p id="n-e" role="alert"></p></div>`);
  $('#n-ok').onclick=async e=>{const b=e.currentTarget;b.disabled=true;const title=$('#n-t').value.trim()||'Mi visión',ids=new Set([...dlg.querySelectorAll('.pasa input:checked')].map(x=>x.value));
   st.fid??=uid();const r={...actual.r,id:st.fid};
   // Primero se guarda el tablero que termina; si eso falla, no se toca nada
   try{const img=await foto().catch(()=>null),lista=[r,...hist.filter(h=>h.id!==r.id)],copia=structuredClone(st);
    await idb('readwrite',s=>{s.put({st:copia,img},'fin-'+r.id);return s.put(lista,'hist')});hist=lista}
-  catch(x){console.error(x);b.disabled=false;return toast('No se pudo guardar el tablero. No se cambió nada.')}
+  catch(x){console.error(x);b.disabled=false;$('#n-e').textContent='No se pudo guardar el tablero. No se cambió nada.';return}
   mark();const sigue=st.items.filter(i=>ids.has(i.id)),d=hoy();st.items=[];st.fid=uid();st.title=title;st.prev={id:r.id,title:r.title,pct:r.pct};filter='';
   sigue.forEach(i=>put({k:'meta',text:i.text,area:i.area,date:i.date>=d?i.date:'',steps:(i.steps||[]).filter(s=>!s.d).map(s=>step(s.t)),done:false}));
   sel=null;dlg.close();tab(0);render();save();toast('Empieza tu próximo tablero',1)}}
