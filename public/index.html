@@ -352,7 +352,7 @@ const tipOn=b=>{clearTimeout(tipT);tipB=b;tipK=false;tip.textContent=b.dataset.t
  tip.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';tip.style.top=(up?r.top-h-8:r.bottom+8)+'px';tip.style.setProperty('--dy',up?'6px':'-6px');tip.classList.add('on')};
 const tipFor=e=>e.target.closest?.('[data-tip]');
 document.addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const b=tipFor(e);if(b){if(b!==tipB)tipOn(b)}else if(tipB)tipOff()});
-document.documentElement.addEventListener('pointerleave',tipOff);
+document.documentElement.addEventListener('pointerleave',e=>e.pointerType!=='touch'&&tipOff());
 document.addEventListener('pointerdown',e=>{const b=tipFor(e);if(e.pointerType==='touch'&&b){tipOn(b);tipT=setTimeout(tipOff,1500)}else if(!b)tipOff()});
 document.addEventListener('focusin',e=>{const b=tipFor(e);if(b?.matches(':focus-visible')){tipOn(b);tipK=true}});document.addEventListener('focusout',e=>{if(tipK&&tipFor(e)===tipB)tipOff()});
 document.addEventListener('click',()=>{if(tipB&&!tipB.isConnected){const n=document.querySelector(`[data-tip="${tipB.dataset.tip}"]`);if(n)tipB=n;else tipOff()}if(dlg.open||$('#app').classList.contains('focus'))tipOff()});
