@@ -1,0 +1,13 @@
+{
+  // Sitio estático: no hay dependencias que instalar ni nada que compilar.
+  "name": "vision-board",
+  "deploy": {
+    "install": "echo 'Sin dependencias'",
+    "build": "test -f public/index.html",
+    "output_directory": "public"
+  },
+  "env": {
+    "production": {},
+    "preview": {}
+  }
+}
