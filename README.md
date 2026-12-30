@@ -28,6 +28,12 @@ Abre http://localhost:8000.
 
 Así funcionan los tableros individuales. Para probar también los de equipo, con Docker abierto: `aws amplifygen3 local run`.
 
+## Finalizar y enviar
+
+En Metas, «Finalizar tablero» muestra el porcentaje cumplido (tareas cumplidas entre el total), por área y comparado con el tablero anterior. Desde ahí se envía por correo con una plantilla y se empieza el próximo tablero con las metas pendientes que elijas.
+
+El correo sale desde la cuenta de la persona: en el celular con el menú de compartir y en la computadora con Gmail u otra app. La app no tiene servidor de correo.
+
 ## Activar los tableros en equipo
 
 Un despliegue desde GitHub no crea el backend. Hay que crearlo una vez, por ejemplo en AWS CloudShell, en la región de la app:
