@@ -151,6 +151,12 @@ nav{display:none}.left{display:block;grid-area:l;overflow-y:auto;background:var(
 @media(min-width:1020px){#exp{background:var(--panel);padding:0 16px;margin-left:8px}#exp span{display:inline}}
 #exp[aria-busy=true]{opacity:.5}
 .prev{display:block;max-width:100%;max-height:52vh;margin:0 auto;border-radius:12px}
+.antes{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--tint);padding:10px 14px;margin-bottom:12px;overflow-wrap:anywhere;line-height:1.3}.antes:disabled{cursor:default}
+.antes b,.res strong{font:400 30px/1 "Caveat Brush",cursive;flex:none}.antes small,.res small,.pasa small{display:block;font-size:14px;color:var(--soft)}
+#cierre{border-top:1px solid var(--line);padding-top:16px}#cierre:empty{display:none}#cierre .go{width:100%}#cierre h3{font-size:17px;margin:20px 0 8px}
+.res{display:flex;align-items:center;gap:16px;overflow-wrap:anywhere}.res strong{font-size:72px}.in p{margin:0}.in>.bar{height:12px;margin:0;background:var(--tint)}.in>.bar i{background:light-dark(#b81f4b,#ff7fa8)}
+.ars{display:grid;gap:10px}.ars div{display:grid;grid-template-columns:minmax(0,1.2fr) 1fr 48px;gap:10px;align-items:center;font-size:15px}.ars .bar{margin:0;background:var(--tint)}.ars b{text-align:right}
+.pasa{display:flex;gap:12px;align-items:center;min-height:52px;overflow-wrap:anywhere}.carta{max-height:38vh;border:1px solid var(--line)}.in button:disabled{opacity:.45}
 #calco{position:fixed;left:-9999px;top:0;width:1400px;height:1750px;container-type:inline-size;pointer-events:none}
 </style></head><body>
 <div class="app andes foto" id="app">
@@ -161,7 +167,7 @@ nav{display:none}.left{display:block;grid-area:l;overflow-y:auto;background:var(
 <aside class="left"><h2>Agregar</h2><div class="kinds" data-kinds></div><h2>Áreas de vida</h2><div class="areas" data-areas></div></aside>
 <main class="stage"><div id="board" aria-label="Tablero"></div></main>
 <div class="slot" id="slot"></div>
-<section class="goals" id="goals" aria-label="Metas"><div id="strip"></div><div id="gl"></div></section>
+<section class="goals" id="goals" aria-label="Metas"><div id="strip"></div><div id="antes"></div><div id="gl"></div><div id="cierre"></div></section>
 <nav><button id="nb" aria-pressed="true"></button><button id="add" class="go"></button><button id="ng" aria-pressed="false"></button></nav>
 <div id="fin"></div>
 <button id="exit" aria-label="Salir de pantalla completa"></button>
@@ -236,7 +242,7 @@ const idb=async(m,f)=>{const d=await DB;return new Promise((ok,no)=>{const t=d.t
 let tm;const write=()=>{clearTimeout(tm);tm=0;return idb('readwrite',s=>s.put(st,'board')).catch(()=>{if(!saveBad){saveBad=true;toast('No se pudo guardar en este navegador')}})};
 const save=()=>{clearTimeout(tm);tm=setTimeout(write,250)};
 addEventListener('pagehide',()=>tm&&write());document.addEventListener('visibilitychange',()=>document.hidden&&tm&&write());
-const snap=()=>({title:st.title,theme:st.theme,demo:st.demo,items:st.items.map(i=>({...i,steps:i.steps?.map(s=>({...s}))}))});
+const snap=()=>({title:st.title,theme:st.theme,demo:st.demo,fid:st.fid,prev:st.prev,items:st.items.map(i=>({...i,steps:i.steps?.map(s=>({...s}))}))});
 const mark=(s=snap())=>{past.push(s);if(past.length>60)past.shift();fut=[]};
 const travel=(from,to)=>{if(!from.length)return;to.push(snap());Object.assign(st,from.pop());sel=null;hideToast();render();save()};
 const get=id=>st.items.find(i=>i.id===id),el=id=>document.querySelector(`.it[data-id="${id}"]`);
@@ -250,11 +256,11 @@ const names={photo:'Foto',frase:'Frase',palabra:'Palabra',meta:'Meta'};
 const pos=(e,i)=>{for(const k of['x','y','w','r'])e.style.setProperty('--'+k,i[k])};
 function render(){
  const had=document.activeElement?.closest?.('.it')?.dataset.id;
- $('#board').innerHTML=st.items.map(i=>`<div class="it ${i.k}${isDone(i)&&i.k==='meta'?' done':''}" data-id="${esc(i.id)}" tabindex="0" role="button" aria-label="${names[i.k]}: ${esc(i.text||(i.art?pic[i.art][0]:'sin texto'))}" style="--c:${col(i.area)};--k:${esc(i.color||K[0])};--ar:${+i.ar||1.25}">${body(i)}<span class="h"></span></div>`).join('')||`<div class="empty"><h2>¿Cómo se ve tu mejor año?</h2><p>Empieza con una foto que te inspire o con una meta concreta.</p><button class="go" data-new="photo">${I('photo')}Subir una foto</button><button class="yes" data-new="meta">Escribir una meta</button></div>`;
+ $('#board').innerHTML=st.items.map(i=>`<div class="it ${i.k}${isDone(i)&&i.k==='meta'?' done':''}" data-id="${esc(i.id)}" tabindex="0" role="button" aria-label="${names[i.k]}: ${esc(i.text||(i.art?pic[i.art][0]:'sin texto'))}" style="--c:${col(i.area)};--k:${esc(i.color||K[0])};--ar:${+i.ar||1.25}">${body(i)}<span class="h"></span></div>`).join('')||`<div class="empty"><h2>¿Cómo se ve tu mejor año?</h2>${st.prev?.pct!=null?`<p>En «${esc(st.prev.title)}» cumpliste <b>${+st.prev.pct}%</b>. Este es tu nuevo punto de partida.</p>`:'<p>Empieza con una foto que te inspire o con una meta concreta.</p>'}<button class="go" data-new="photo">${I('photo')}Subir una foto</button><button class="yes" data-new="meta">Escribir una meta</button></div>`;
  st.items.forEach(i=>pos(el(i.id),i));
  if(document.activeElement!==$('#title'))$('#title').value=st.title;
  $('#undo').disabled=!past.length;$('#redo').disabled=!fut.length;
- select(sel&&get(sel)?sel:null);dims();goals();land();
+ select(sel&&get(sel)?sel:null);dims();goals();cierre();land();
  if(had&&el(had))el(had).focus({preventScroll:true})}
 function dims(){st.items.forEach(i=>el(i.id).classList.toggle('dim',!!filter&&i.area!==filter));$$('[data-area]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.area===filter))}
 function select(id){sel=id;$$('.it').forEach(e=>e.classList.toggle('sel',e.dataset.id===id));slot()}
@@ -344,7 +350,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(d.bg){if(st.theme!==d.bg){mark();st.theme=d.bg;render();save()}dlg.close()}
  else if(d.art){mark();put({k:'photo',art:d.art,text:''});dlg.close();tab(0);render();save()}
  else if('area'in d){filter=filter===d.area?'':d.area;dims();goals()}});
-$('#goals').addEventListener('change',e=>{const c=e.target,i=get(c.dataset.g);if(!i)return;const was=isDone(i),id=c.id;const p0=advance(),n0=lastN;mark();if(c.dataset.n)i.steps[c.dataset.n].d=c.checked;else i.done=c.checked;render();save();const p1=advance();document.getElementById(id)?.focus();if(st.theme==='machu'&&p1>p0){if(p1>=1)return setTimeout(solo,500);return toast(isDone(i)&&!was?'¡Meta cumplida! Se abren las nubes.':'¡Bien! Se abren las nubes.')}const nu=lastN>n0&&st.theme!=='corcho'?(lastN===5?' Salió el arcoíris.':' Un andén reverdeció.'):'';if(!was&&isDone(i))toast('¡Meta cumplida!'+nu);else if(nu)toast('¡Buen paso!'+nu)});
+$('#goals').addEventListener('change',e=>{const c=e.target,i=get(c.dataset.g);if(!i)return;const was=isDone(i),id=c.id;const p0=advance(),n0=lastN;mark();if(c.dataset.n)i.steps[c.dataset.n].d=c.checked;else i.done=c.checked;render();save();const p1=advance();document.getElementById(id)?.focus();if(st.theme==='machu'&&p1>p0){if(p1>=1)return setTimeout(()=>advance()>=1&&!dlg.open&&solo(),500);return toast(isDone(i)&&!was?'¡Meta cumplida! Se abren las nubes.':'¡Bien! Se abren las nubes.')}const nu=lastN>n0&&st.theme!=='corcho'?(lastN===5?' Salió el arcoíris.':' Un andén reverdeció.'):'';if(!was&&isDone(i))toast('¡Meta cumplida!'+nu);else if(nu)toast('¡Buen paso!'+nu)});
 // Nombre de cada botón: al pasar el cursor, al enfocar con teclado o al tocar
 const tip=$('#tip');let tipT,tipB=null,tipK=false;
 const tipOff=()=>{clearTimeout(tipT);tipB=null;tip.classList.remove('on')};
@@ -420,6 +426,85 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!dlg.open){if($('#app').clas
  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'&&!dlg.open&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();e.shiftKey?travel(fut,past):travel(past,fut)}});
 $$('[data-kinds]').forEach(n=>n.innerHTML=kindHTML);
 $$('[data-areas]').forEach(n=>n.innerHTML=`<button data-area="">Todas</button>`+Object.entries(A).map(([k,[t,c]])=>`<button data-area="${k}"><span class="dot" style="--c:${c}"></span>${t}</button>`).join(''));
+// Finalizar: resumen de lo cumplido, plantilla para el correo y paso al próximo tablero
+const hoy=()=>{const d=new Date();return[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-')};
+const pct=(d,t)=>t?d===t?100:Math.min(99,Math.round(d/t*100)):null;
+const pl=(n,s)=>`${n} ${s}${n===1?'':'s'}`;
+const tareas=i=>i.steps?.length?[i.steps.filter(s=>s.d).length,i.steps.length]:[i.done?1:0,1];
+function resumen(){const[d,t]=cuenta();return{id:st.fid,title:st.title,fecha:hoy(),d,t,pct:pct(d,t),prev:st.prev||null,metas:st.items.filter(i=>i.k==='meta').map(i=>{const[a,b]=tareas(i);return{text:i.text,area:i.area,d:a,t:b,ok:isDone(i)}})}}
+const porArea=r=>{const m={};r.metas.forEach(g=>{if(!A[g.area])return;const x=m[g.area]??=[0,0];x[0]+=g.d;x[1]+=g.t});return Object.entries(m).map(([a,[d,t]])=>({a,n:A[a][0],p:pct(d,t)})).sort((x,y)=>y.p-x.p)};
+const versus=r=>{if(r.pct==null||r.prev?.pct==null)return'';const n=r.pct-r.prev.pct,q=pl(Math.abs(n),'punto');return n?`${q} ${n>0?'más':'menos'} que en «${r.prev.title}» (${r.prev.pct}%)`:`Igual que en «${r.prev.title}» (${r.prev.pct}%)`};
+const logro=r=>r.pct==null?'Este tablero no tiene metas, por eso no hay porcentaje.':`${r.d} de ${pl(r.t,'tarea')} y ${r.metas.filter(g=>g.ok).length} de ${pl(r.metas.length,'meta')}`;
+const pista=r=>{const a=porArea(r);if(a.length<2||a[0].p===a.at(-1).p)return'';return`Donde más avanzaste: ${a[0].n} (${a[0].p}%). Donde más faltó: ${a.at(-1).n} (${a.at(-1).p}%).`};
+let hist=[];const anteriores=()=>hist.filter(h=>h.id!==st.fid);
+function cierre(){const p=st.prev,h=anteriores();
+ $('#antes').innerHTML=p?`<button class="antes" ${h.some(x=>x.id===p.id)?`data-res="${esc(p.id)}"`:'disabled'}>${p.pct==null?'':`<b>${+p.pct}%</b>`}<span>${p.pct==null?`Tu tablero anterior fue «${esc(p.title)}».`:`cumplido en «${esc(p.title)}». ¿Lo superas esta vez?`}</span></button>`:'';
+ $('#cierre').innerHTML=(st.items.length?`<button class="go" data-res="">${I('ok')}${st.demo?'Ver el resumen de ejemplo':st.eq?'Ver resultado y enviar':'Finalizar tablero'}</button>`:'')+(h.length?`<h3>Tableros finalizados</h3>${h.map(x=>`<button class="antes" data-res="${esc(x.id)}">${x.pct==null?'':`<b>${+x.pct}%</b>`}<span>${esc(x.title)}<small>${esc(fecha(x.fecha))}</small></span></button>`).join('')}`:'')}
+let actual=null;
+async function verResumen(id){let r,img;if(id){r=hist.find(h=>h.id===id);if(!r)return}else r=resumen();
+ actual={r,vivo:!id,img:null};const a=porArea(r),v=versus(r),p=pista(r);
+ show(`<div class="in">${top(id?'Tablero finalizado':'Tu resultado')}<div class="res">${r.pct==null?'':`<strong>${r.pct}%</strong>`}<div><b>${esc(r.title)}</b><small>${esc(logro(r))}</small></div></div>${r.pct==null?'':`<span class="bar"><i style="width:${r.pct}%"></i></span>`}
+ ${v?`<p>${esc(v)}.</p>`:''}${a.length?`<div class="ars">${a.map(x=>`<div style="--c:${col(x.a)}"><span>${x.n}</span><span class="bar"><i style="width:${x.p}%"></i></span><b>${x.p}%</b></div>`).join('')}</div>`:''}${p?`<p>${p}</p>`:''}
+ <button class="go" data-fin="correo">Enviar por correo</button>${id?'':st.demo?'<p>Este es un tablero de ejemplo. Cuando empieces el tuyo, aquí podrás finalizarlo.</p>':st.eq?'':'<button class="yes" data-fin="proximo">Finalizar y empezar el próximo</button>'}</div>`)}
+// Imagen del tablero: la guardada si ya se finalizó, o la de este momento
+async function foto(){const a=actual;if(!a.img){if(a.vivo){if(st.items.length)a.img=await reducir(await imagen())}else a.img=(await idb('readonly',s=>s.get('fin-'+a.r.id)))?.img}return a.img}
+async function reducir(b){const u=URL.createObjectURL(b);try{const m=await pinta(u),c=document.createElement('canvas');c.width=1000;c.height=1300;c.getContext('2d').drawImage(m,0,0,1000,1300);return c.toDataURL('image/jpeg',.86)}finally{URL.revokeObjectURL(u)}}
+async function plantilla(r,src,msg){const W=1200,M=90,B=W-2*M,cv=document.createElement('canvas');cv.width=W;cv.height=6000;const c=cv.getContext('2d'),F='Figtree,system-ui,sans-serif',ink='#241a22',soft='#3f5a60';
+ await Promise.race([Promise.all(['80px "Caveat Brush"','400 30px Figtree','700 30px Figtree'].map(f=>document.fonts.load(f,'Año'))).catch(()=>{}),new Promise(s=>setTimeout(s,4000))]);
+ const franja=y=>{c.save();c.translate(0,y);c.scale(3,3);for(let i=0;i<10;i++){for(const[f,d]of[['#b81f4b','M0 0h40v12H0z'],['#ffc928','M16 0h8v2h4v2h4v4h-4v2h-4v2h-8v-2h-4V8H8V4h4V2h4z'],['#127c80','M18 3h4v2h3v2h-3v2h-4V7h-3V5h3z'],['#fff','M0 4h3v4H0zM37 4h3v4h-3z']]){c.fillStyle=f;c.fill(new Path2D(d))}c.translate(40,0)}c.restore()};
+ const partir=(s,w)=>{const o=[];for(const p of String(s).split('\n')){let l='';for(let q of p.split(' ')){while(c.measureText(q).width>w){let n=q.length;while(n>1&&c.measureText(q.slice(0,n)).width>w)n--;if(l){o.push(l);l=''}o.push(q.slice(0,n));q=q.slice(n)}const z=l?l+' '+q:q;if(c.measureText(z).width>w){o.push(l);l=q}else l=z}o.push(l)}return o};
+ const tx=(s,x,y,w,f,lh,color,al='left')=>{c.font=f;c.fillStyle=color;c.textAlign=al;c.textBaseline='top';for(const l of partir(s,w)){c.fillText(l,x,y);y+=lh}return y};
+ const barra=(x,y,w,h,p,k)=>{c.save();c.beginPath();c.roundRect(x,y,w,h,h/2);c.clip();c.fillStyle='#dcecec';c.fillRect(x,y,w,h);c.fillStyle=k;c.beginPath();c.roundRect(x,y,w*p/100,h,h/2);c.fill();c.restore()};
+ c.fillStyle='#fff';c.fillRect(0,0,W,6000);franja(0);let y=96;
+ y=tx(r.title,W/2,y,B,'400 92px "Caveat Brush",cursive',96,ink,'center')+8;
+ y=tx('Resultado al '+fecha(r.fecha),W/2,y,B,`400 32px ${F}`,42,soft,'center')+36;
+ if(r.pct!=null){y=tx(r.pct+'%',W/2,y,B,'400 230px "Caveat Brush",cursive',220,'#b81f4b','center')+6;barra(M,y,B,30,r.pct,'#b81f4b');y+=56}
+ y=tx(logro(r),W/2,y,B,`700 36px ${F}`,48,ink,'center');const v=versus(r);if(v)y=tx(v,W/2,y+4,B,`400 32px ${F}`,42,soft,'center');y+=44;
+ if(msg){c.font=`400 34px ${F}`;const n=partir(msg,B-80).length;c.fillStyle='#fff3a6';c.beginPath();c.roundRect(M,y,B,n*48+68,20);c.fill();tx(msg,M+40,y+38,B-80,`400 34px ${F}`,48,ink);y+=n*48+68+44}
+ if(src){const m=await pinta(src),w=860,h=w*m.naturalHeight/m.naturalWidth;c.save();c.beginPath();c.roundRect((W-w)/2,y,w,h,24);c.clip();c.drawImage(m,(W-w)/2,y,w,h);c.restore();y+=h+60}
+ const a=porArea(r);if(a.length){y=tx('Por área de vida',M,y,B,'400 56px "Caveat Brush",cursive',74,ink);for(const x of a){tx(x.n,M,y,380,`400 32px ${F}`,42,ink);barra(M+390,y+8,B-510,22,x.p,col(x.a));tx(x.p+'%',W-M,y,110,`700 32px ${F}`,42,ink,'right');y+=60}y+=36}
+ for(const[t,l]of[['Metas cumplidas',r.metas.filter(g=>g.ok)],['Lo que sigue',r.metas.filter(g=>!g.ok)]]){if(!l.length)continue;y=tx(t,M,y,B,'400 56px "Caveat Brush",cursive',78,ink);
+  for(const g of l.slice(0,12)){const z=y;c.lineWidth=4;c.strokeStyle=c.fillStyle=g.ok?'#2c9c57':col(g.area);c.beginPath();c.arc(M+20,z+21,18,0,7);if(g.ok){c.fill();c.strokeStyle='#fff';c.lineWidth=5;c.lineCap=c.lineJoin='round';c.beginPath();c.moveTo(M+12,z+22);c.lineTo(M+18,z+28);c.lineTo(M+29,z+15)}c.stroke();
+   y=tx(g.text,M+60,y,B-60,`700 34px ${F}`,44,ink);if(!g.ok)y=tx(`${g.d} de ${pl(g.t,'tarea')}`,M+60,y,B-60,`400 28px ${F}`,38,soft);y+=20}
+  if(l.length>12)y=tx(`y ${l.length-12} más`,M+60,y,B,`400 30px ${F}`,42,soft);y+=32}
+ y+=10;franja(y);y+=36;const o=document.createElement('canvas');o.width=W;o.height=Math.min(6000,Math.ceil(y));o.getContext('2d').drawImage(cv,0,0);return o}
+const asunto=r=>r.pct==null?`Mi vision board: ${r.title}`:`Mi vision board: ${r.title}, ${r.pct}% cumplido`;
+function cuerpo(r,msg){const l=(t,g)=>g.length?`\n${t}:\n${g.slice(0,12).map(x=>`- ${x.text}${x.ok?'':` (${x.d} de ${pl(x.t,'tarea')})`}`).join('\n')}${g.length>12?`\n- y ${g.length-12} más`:''}\n`:'';
+ return `${msg?msg+'\n\n':''}${r.title}${r.pct==null?'':`: ${r.pct}% cumplido`}\n${logro(r)}\n${versus(r)?versus(r)+'\n':''}${l('Metas cumplidas',r.metas.filter(g=>g.ok))}${l('Lo que sigue',r.metas.filter(g=>!g.ok))}`}
+const tactil=()=>matchMedia('(hover:none)').matches&&!!navigator.canShare?.({files:[new File([''],'a.jpg',{type:'image/jpeg'})]});
+function correo(){const a=actual,r=a.r,m=tactil();let cv=null,file=null,url,n=0,t;
+ show(`<div class="in">${top('Enviar por correo')}${m?'':'<label class="f">Para<input id="c-para" type="email" multiple inputmode="email" autocomplete="email" placeholder="nombre@correo.com"></label>'}
+ <label class="f">Mensaje (opcional)<textarea id="c-msg" rows="2" maxlength="300"></textarea></label><img class="prev carta" id="c-img" alt="Vista previa del correo con tu resultado"><p id="c-est" role="status">Preparando la plantilla…</p>
+ ${m?'<button class="go" data-c="compartir" disabled>Enviar con mi correo</button><p>Elige Mail, Gmail u otra app y escribe allí a quién se lo envías.</p>':'<button class="go" data-c="gmail" disabled>Abrir en Gmail</button><button class="yes" data-c="otra" disabled>Abrir en otra app de correo</button><button data-c="bajar" disabled>Descargar la imagen</button>'}</div>`);
+ const im=$('#c-img'),est=$('#c-est'),bs=[...dlg.querySelectorAll('[data-c]')],msg=()=>$('#c-msg').value.trim(),on=v=>bs.forEach(b=>b.disabled=!v);
+ const listo=m?'':'Se copiará la imagen: pégala en el correo con Ctrl+V (Cmd+V en Mac).';
+ const hacer=async()=>{const k=++n;try{const c=await plantilla(r,await foto(),msg()),b=await new Promise((s,no)=>c.toBlob(x=>x?s(x):no(Error('toBlob')),'image/jpeg',.88));if(k!==n||!im.isConnected)return;cv=c;file=new File([b],'mi-vision-board.jpg',{type:'image/jpeg'});URL.revokeObjectURL(url);im.src=url=URL.createObjectURL(b);est.textContent=listo;est.hidden=!listo;on(1)}catch(e){console.error(e);if(k===n&&est.isConnected){est.hidden=false;est.textContent='No se pudo preparar la plantilla. Cierra y vuelve a intentarlo.'}}};
+ $('#c-msg').oninput=()=>{n++;on(0);clearTimeout(t);t=setTimeout(hacer,500)};
+ bs.forEach(b=>b.onclick=async()=>{const k=b.dataset.c;
+  if(k==='bajar')return bajar(file);
+  if(k==='compartir')return navigator.share({files:[file],title:asunto(r),text:cuerpo(r,msg())}).catch(e=>e.name!=='AbortError'&&bajar(file));
+  const p=$('#c-para');if(!p.reportValidity())return;
+  let cop=true;try{await navigator.clipboard.write([new ClipboardItem({'image/png':new Promise(s=>cv.toBlob(s,'image/png'))})])}catch{cop=false;bajar(file)}
+  est.textContent=cop?'Imagen copiada. Pégala en el correo con Ctrl+V (Cmd+V en Mac).':'La imagen se descargó. Adjúntala al correo.';
+  const e=encodeURIComponent,to=p.value.split(',').map(x=>e(x.trim())).join(','),txt=e(cuerpo(r,msg()).slice(0,1200));
+  if(k==='gmail'){const u=`https://mail.google.com/mail/?view=cm&fs=1&to=${to}&su=${e(asunto(r))}&body=${txt}`,w=open(u,'_blank');if(w)w.opener=null;else location.href=u}
+  else location.href=`mailto:${to}?subject=${e(asunto(r))}&body=${txt.replace(/%0A/g,'%0D%0A')}`});
+ hacer()}
+function proximo(){const pend=st.items.filter(i=>i.k==='meta'&&!isDone(i)),y=/\b(20\d\d)\b/,t=y.test(st.title)?st.title.replace(y,a=>+a+1):st.title,p=pista(actual.r);
+ show(`<div class="in">${top('Tu próximo tablero')}${p?`<p>${p}</p>`:''}<label class="f">Nombre<input id="n-t" maxlength="40" value="${esc(t)}" autocomplete="off"></label>
+ ${pend.length?`<div><b>¿Qué metas quieres continuar?</b><p>Pasan solo con las tareas que faltan.</p>${pend.map(i=>{const[a,b]=tareas(i);return`<label class="pasa"><input type="checkbox" value="${esc(i.id)}" checked><span>${esc(i.text)}<small>${b-a===1?'Falta 1 tarea':`Faltan ${b-a} tareas`}</small></span></label>`}).join('')}</div>`:''}
+ <p>El tablero actual queda guardado en «Tableros finalizados», dentro de Metas.</p><button class="go" id="n-ok">Finalizar y empezar</button><p id="n-e" role="alert"></p></div>`);
+ $('#n-ok').onclick=async e=>{const b=e.currentTarget;b.disabled=true;const title=$('#n-t').value.trim()||'Mi visión',ids=new Set([...dlg.querySelectorAll('.pasa input:checked')].map(x=>x.value));
+  st.fid??=uid();const r={...actual.r,id:st.fid};
+  // Primero se guarda el tablero que termina; si eso falla, no se toca nada
+  try{const img=await foto().catch(()=>null),lista=[r,...hist.filter(h=>h.id!==r.id)],copia=structuredClone(st);
+   await idb('readwrite',s=>{s.put({st:copia,img},'fin-'+r.id);return s.put(lista,'hist')});hist=lista}
+  catch(x){console.error(x);b.disabled=false;$('#n-e').textContent='No se pudo guardar el tablero. No se cambió nada.';return}
+  mark();const sigue=st.items.filter(i=>ids.has(i.id)),d=hoy();st.items=[];st.fid=uid();st.title=title;st.prev={id:r.id,title:r.title,pct:r.pct};filter='';
+  sigue.forEach(i=>put({k:'meta',text:i.text,area:i.area,date:i.date>=d?i.date:'',steps:(i.steps||[]).filter(s=>!s.d).map(s=>step(s.t)),done:false}));
+  sel=null;dlg.close();tab(0);render();save();toast('Empieza tu próximo tablero',1)}}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if('res'in b.dataset)verResumen(b.dataset.res);else if(b.dataset.fin==='correo')correo();else if(b.dataset.fin==='proximo')proximo()});
+idb('readonly',s=>s.get('hist')).then(h=>{if(Array.isArray(h)){hist=h;cierre()}}).catch(()=>{});
 const hot=self.claude?.hot;
 dlg.addEventListener('input',()=>hot?.snapshot?.(()=>draft&&$('#fm')?{draft,vals:Object.fromEntries(new FormData($('#fm')))}:{}));
 const start=async d=>{try{const s=await idb('readonly',s=>s.get('board'));if(s?.items){const used=new Set(s.items.map(i=>i.img));for(const k in s.imgs)if(!used.has(k))delete s.imgs[k];if(!s.bgv){if(s.theme!=='corcho')s.theme='machu';s.bgv=2}st=s}}catch{}
